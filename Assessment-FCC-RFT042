@@ -1,0 +1,33 @@
+import pandas as pd
+
+#raw data
+channel_code = pd.read_csv("channel_code.csv")
+plan = pd.read_csv("plan.csv")
+plan_payment_frequency = pd.read_csv("plan_payment_frequency.csv")
+status_code = pd.read_csv("status_code.csv")
+users = pd.read_csv("user.csv")
+user_payment_detail = pd.read_csv("user_payment_detail.csv")
+user_plan= pd.read_csv("user_plan.csv")
+user_play_sessions = pd.read_csv("user_play_session.csv")
+user_registration = pd.read_csv("user_registration.csv")
+
+#Dimension tables
+dim_user = users[['userid', 'registration_date', 'country']]
+dim_platform = sessions[['platform']].drop_duplicates().reset_index(drop= True)
+
+#Fact Table for play sessions
+fact_play_sessions = sessions.merge(users, on= 'user_id', how= 'left')
+fact_play_sessions['is_mobile'] = (fact_play_sessions['platform'] == 'Mobile').astype(int)
+
+#Fact table for payments
+fact_payments = payments.merge(users, on= 'user_id', how='left')
+fact_payments['is_subscription'] = (fact_payments['payment_type'] == 'subscription').astype(int)
+
+#Online vs on the Mobile App
+fact_play_sessions.groupby('platform').size()
+
+#onetime payment vs a subscription
+fact_payments.groupby('payment_type').size()
+
+#Gross Revenue from app
+fact_payments['amount'].sum()
